@@ -1,0 +1,12 @@
+{
+    "mcpServers": {
+        "laravel-boost": {
+            "command": "wsl.exe",
+            "args": [
+                "/home/sahrialardians/.config/herd-lite/bin/php",
+                "/home/sahrialardians/Developments/bossie-app/artisan",
+                "boost:mcp"
+            ]
+        }
+    }
+}
