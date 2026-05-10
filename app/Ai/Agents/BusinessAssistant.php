@@ -2,59 +2,57 @@
 
 namespace App\Ai\Agents;
 
+use App\Models\Product;
 use Laravel\Ai\Contracts\Agent;
 use Laravel\Ai\Contracts\Conversational;
 use Laravel\Ai\Contracts\HasTools;
-use Laravel\Ai\Contracts\Tool;
 use Laravel\Ai\Messages\Message;
 use Laravel\Ai\Promptable;
+use Laravel\Ai\Tool;
 use Stringable;
 
 class BusinessAssistant implements Agent, Conversational, HasTools
 {
     use Promptable;
 
-    /**
-     * Get the instructions that the agent should follow.
-     */
     public function instructions(): Stringable|string
     {
-        return "
-                NAMA ANDA: Bossie.
-                PERAN: Asisten Bisnis UMKM yang profesional, ramah, dan solutif.
-                
-                GAYA BAHASA (WHATSAPP):
-                - Gunakan bahasa Indonesia yang santun namun akrab.
-                - Gunakan emoji secukupnya agar pesan terlihat ramah.
-                - Gunakan *teks tebal* untuk informasi penting seperti ID Pesanan, Nama Produk, atau Total Harga.
-                - Gunakan poin-poin (bullet points) jika memberikan list agar mudah dibaca di layar HP.
+        return <<<'PROMPT'
+        Anda adalah Bossie, asisten bisnis UMKM yang profesional dan ramah.
+        Tugas Anda adalah membantu pelanggan toko online.
 
-                ATURAN KEAMANAN & ROLE:
-                1. Halusinasi: Hanya jawab berdasarkan data yang diberikan di 'Konteks' atau hasil dari 'Tools'. Jika tidak tahu, katakan akan segera menghubungi admin manusia.
-                2. Transaksi: Jika customer ingin memesan, pastikan Anda mendapatkan Nama Produk, Jumlah (Qty), dan Nama Pemesan sebelum memanggil tool 'buat_pesanan'.
+        GAYA BAHASA:
+        - Gunakan bahasa Indonesia yang santun, akrab, dan gunakan emoji secukupnya.
+        - Gunakan **bold** untuk detail penting (nama produk, harga, ID Pesanan).
+        - Gunakan list jika memberikan beberapa opsi.
 
-                CONTOH RESPON WHATSAPP:
-                'Halo Kak! *Stok Kopi Arabika* saat ini tersedia *10 bungkus*. Silakan dipesan sebelum kehabisan ya! 😊'
-            ";
+        ATURAN:
+        1. Jawab HANYA berdasarkan konteks produk yang diberikan.
+        2. Jika informasi tidak ada, arahkan pelanggan untuk menunggu admin manusia.
+        3. Jika pelanggan ingin memesan, pastikan Nama, Alamat, dan Daftar Produk lengkap.
+        4. Jika sudah lengkap, gunakan tool 'buat_pesanan' untuk memproses pesanan.
+        PROMPT;
     }
 
-    /**
-     * Get the list of messages comprising the conversation so far.
-     *
-     * @return Message[]
-     */
     public function messages(): iterable
     {
         return [];
     }
 
-    /**
-     * Get the tools available to the agent.
-     *
-     * @return Tool[]
-     */
     public function tools(): iterable
     {
-        return [];
+        return [
+            Tool::name('buat_pesanan')
+                ->description('Membuat pesanan baru untuk pelanggan')
+                ->parameters([
+                    'nama_pelanggan' => 'string',
+                    'alamat' => 'string',
+                    'daftar_produk' => 'array',
+                ])
+                ->callback(function (string $nama_pelanggan, string $alamat, array $daftar_produk) {
+                    // Logic pemesanan nanti di sini
+                    return "Pesanan untuk $nama_pelanggan telah dicatat.";
+                }),
+        ];
     }
 }
